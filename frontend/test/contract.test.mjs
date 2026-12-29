@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+// Use the exact shipped bytes, with a minimal DOM boundary for registration.
+const elements = new Map();
+globalThis.HTMLElement = class {};
+globalThis.customElements = { get: (tag) => elements.get(tag), define: (tag, cls) => elements.set(tag, cls) };
+globalThis.document = { createElement: (tag) => ({ tag }) };
+const url = new URL('../../custom_components/running_log/static/running-log.js', import.meta.url);
+const { chooseRunner, confirmedReceipt, durationCs, newRequestId } = await import(url.href);
+
+test('published Community dashboard hooks and editable normal cards', async () => {
+  const tag = 'll-strategy-dashboard-running-log';
+  const strategy = customElements.get(tag);
+  assert.equal(strategy.configRequired, true);
+  assert.equal(strategy.getConfigElement().tag, 'running-log-card-editor');
+  assert.deepEqual(strategy.getCreateSuggestions(), { title: 'Running Log', icon: 'mdi:run' });
+  assert.equal(globalThis.customStrategies[0].strategyType, 'dashboard');
+  assert.equal(globalThis.customStrategies[0].type, 'running-log');
+  const runners = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'];
+  for (const id of runners) {
+    const generated = await strategy.generate({ runner_id: id });
+    assert.deepEqual(generated.views.map(v => v.path), ['overview', 'history', 'reports', 'races']);
+    const cards = generated.views.flatMap(v => v.sections.flatMap(s => s.cards));
+    assert.equal(cards.length, 10);
+    for (const card of cards) {
+      assert.equal(card.runner_id, card.type === 'custom:running-log-settings' ? undefined : id);
+      const type = card.type.replace('custom:', '');
+      assert.equal(customElements.get(type).getConfigElement().tag, 'running-log-card-editor');
+      assert.ok(globalThis.customCards.some(c => c.type === type));
+    }
+  }
+  const defaultCards = (await strategy.generate({})).views.flatMap(v => v.sections.flatMap(s => s.cards));
+  assert.ok(defaultCards.every(c => !Object.hasOwn(c, 'runner_id')));
+  assert.ok(globalThis.customCards.some(c => c.type === 'running-log-settings'));
+});
+
+test('fixed, remembered, single-active and archived runner selection', () => {
+  const active = { id: 'active', archived: false }, archived = { id: 'archived', archived: true }, second = { id: 'second', archived: false };
+  assert.equal(chooseRunner({ runner_id: 'archived' }, [active, archived], 'active', false), archived);
+  assert.equal(chooseRunner({ runner_id: 'missing' }, [active], 'active', false), undefined);
+  assert.equal(chooseRunner({}, [active, second], '', false), undefined);
+  assert.equal(chooseRunner({}, [active, second], 'second', false), second);
+  assert.equal(chooseRunner({}, [active, archived], 'archived', false), active);
+  assert.equal(chooseRunner({}, [active, archived], 'archived', true), archived);
+  assert.equal(chooseRunner({}, [active, second], 'second', false, 'active'), active);
+  assert.equal(chooseRunner({}, [active, second], 'second', false, 'active', 'second'), second);
+});
+
+test('duration examples and UUID without secure-context randomUUID', () => {
+  assert.equal(durationCs('6:02'), 36_200);
+  assert.equal(durationCs('2:53.24'), 17_324);
+  assert.equal(durationCs('1:04:32'), 387_200);
+  assert.equal(durationCs(''), null);
+  assert.throws(() => durationCs('2:62.1'));
+  const key = newRequestId();
+  assert.match(key, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.notEqual(key, newRequestId());
+});
+
+test('a lost acknowledgement is confirmed only with a matching stream and receipt', () => {
+  const metadata = { api_version: 1, today: '2027-01-01', stream_epoch: 'this-boot', sequence: 3 };
+  const confirmed = { ...metadata, receipt: { data_revision: '3' } };
+  assert.equal(confirmedReceipt(confirmed, 'this-boot'), true);
+  assert.equal(confirmedReceipt(confirmed, 'before-restore'), false);
+  assert.equal(confirmedReceipt({ ...metadata, receipt: null }, 'this-boot'), false);
+  assert.throws(() => confirmedReceipt({ ...confirmed, api_version: 3 }, 'this-boot'));
+});

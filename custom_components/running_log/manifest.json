@@ -1,0 +1,13 @@
+{
+  "domain": "running_log",
+  "name": "Running Log",
+  "codeowners": ["@aarinmcnabb"],
+  "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
+  "documentation": "https://github.com/NabbLab/ha-running-log",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/NabbLab/ha-running-log/issues",
+  "requirements": [],
+  "version": "0.2.2"
+}

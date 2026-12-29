@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {"title": "Set up Running Log", "description": "Choose the first runner. Home Assistant household users share access to activity records for all runners.", "data": {"name": "Runner name"}},
+      "reattach": {"title": "Reconnect the saved journal", "description": "An existing Running Log journal was found. Reconnect it without replacing or clearing records.", "data": {"attach": "Reconnect existing journal"}}
+    },
+    "error": {"invalid_name": "Enter a runner name of 1–80 characters."},
+    "abort": {"already_configured": "Running Log is already set up.", "already_in_progress": "Running Log setup is already in progress.", "journal_unavailable": "The journal could not be verified. Check storage and the Running Log recovery instructions before trying again."}
+  },
+  "options": {
+    "step": {
+      "init": {"title": "Runner account preference", "description": "Choose a runner to associate with one Home Assistant account. This sets a default, not an access restriction.", "data": {"runner": "Runner"}},
+      "account": {"title": "Set the default runner for an account", "description": "Choose an active account, or remove the association. A runner fixed on a card still takes priority.", "data": {"account": "Home Assistant account"}}
+    },
+    "error": {"account_in_use": "This account already has a runner. Remove that association first.", "invalid_account": "This account cannot be selected."},
+    "abort": {"unavailable": "Running Log is unavailable. Check the integration and the journal before retrying.", "stale": "The journal changed while you were editing. Reopen this dialog and review the current association."}
+  },
+  "entity": {"sensor": {
+    "distance_today": {"name": "Distance today"}, "distance_this_week": {"name": "Distance this week"},
+    "distance_this_month": {"name": "Distance this month"}, "distance_this_year": {"name": "Distance this year"},
+    "distance_all_time": {"name": "Distance all time"}, "last_activity_date": {"name": "Last activity date"}
+  }}
+}
