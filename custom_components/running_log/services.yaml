@@ -1,0 +1,78 @@
+get_write_context:
+  name: Get Running Log write context
+  description: Get the current stream epoch before starting a new write. Requires an active Home Assistant user. Never fetch a new epoch to auto-retry an uncertain write.
+add_activity:
+  name: Add running activity
+  description: Add a distance entry for a runner. Requires an active Home Assistant user in the call context.
+  fields:
+    request_id:
+      required: true
+      name: Request ID
+      description: A unique UUID for this intent. Reuse it only with the same epoch and input.
+      selector:
+        text:
+    stream_epoch:
+      required: true
+      name: Stream epoch
+      description: Value returned by Get Running Log write context for this intent.
+      selector:
+        text:
+    activity:
+      required: true
+      name: Activity
+      description: Map containing runner_id, date, distance as a decimal string, unit and optional details.
+      selector:
+        object:
+update_activity:
+  name: Update running activity
+  description: Replace editable values on an existing activity only if its revision still matches.
+  fields:
+    request_id:
+      required: true
+      name: Request ID
+      selector:
+        text:
+    stream_epoch:
+      required: true
+      name: Stream epoch
+      selector:
+        text:
+    activity_id:
+      required: true
+      name: Activity ID
+      selector:
+        text:
+    expected_revision:
+      required: true
+      name: Expected row revision
+      selector:
+        text:
+    activity:
+      required: true
+      name: Replacement activity
+      selector:
+        object:
+delete_activity:
+  name: Delete running activity
+  description: Delete a known activity only if its revision still matches.
+  fields:
+    request_id:
+      required: true
+      name: Request ID
+      selector:
+        text:
+    stream_epoch:
+      required: true
+      name: Stream epoch
+      selector:
+        text:
+    activity_id:
+      required: true
+      name: Activity ID
+      selector:
+        text:
+    expected_revision:
+      required: true
+      name: Expected row revision
+      selector:
+        text:

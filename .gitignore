@@ -1,0 +1,8 @@
+# Local tooling, compiled scratch files and disposable synthetic fixtures.
+.run/
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+.env
+.env.*
