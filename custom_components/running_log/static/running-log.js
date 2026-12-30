@@ -414,7 +414,8 @@ class RunningCard extends HTMLElement {
         const metrics = report.buckets ? [['Distance', show(report.distance.label)]] : [
             ['Total distance', show(report.distance.label)], ['Activities', String(report.count)], ['Running days', String(report.running_days)],
             ['Distance per activity', show(report.average_label)], ['Longest activity', show(report.longest?.label)],
-            ['Average per elapsed week', show(report.weekly_label)], ['Recorded duration', report.duration_cs === null ? '—' : printDuration(report.duration_cs)],
+            ...(this.kind === 'running-log-details' ? [] : [['Average per elapsed week', show(report.weekly_label)]]),
+            ['Recorded duration', report.duration_cs === null ? '—' : printDuration(report.duration_cs)],
         ];
         for (const [name, value] of metrics) {
             const cell = element('div', name, 'metric');

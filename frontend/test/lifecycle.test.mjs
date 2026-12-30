@@ -175,6 +175,38 @@ test('real graphical editor dispatches an independent card config and clears aut
   editor.disconnectedCallback(); await flush();
 });
 
+test('Detailed totals keeps the existing metrics without the extrapolated weekly average', async t => {
+  const m = meta(), r = runner(1), type = 'custom:running-log-details';
+  const strategy = customElements.get('ll-strategy-dashboard-running-log');
+  const { views } = await strategy.generate({ runner_id: r.id });
+  const generated = views.find(view => view.path === 'reports').sections.flatMap(section => section.cards)
+    .find(config => config.type === type);
+  const report = { ...m, unit: 'km', start: '2027-01-01', end: '2027-01-05', elapsed_days: 5,
+    distance: { label: '10.00', distance_um: '10000000000' }, count: 2, running_days: 1, average_label: '5.00',
+    longest: { label: '6.00', distance_um: '6000000000' }, duration_cs: 180000, timed_count: 1, weekly_label: '14.00' };
+  for (const [placement, config] of [['generated', generated], ['standalone', { type }]]) {
+    await t.test(placement, async t => {
+      const connection = new Socket(), card = document.createElement(config.type.replace('custom:', ''));
+      t.after(async () => { card.disconnectedCallback(); await flush(); });
+      card.setConfig(config);
+      card.hass = { user: { id: `synthetic-details-${placement}` }, connection, async callWS(msg) {
+        if (msg.type === 'running_log/bootstrap') return boot(m, [r]);
+        assert.equal(msg.type, 'running_log/analytics');
+        return report;
+      } };
+      connection.notice(0, m); connection.streams[0].ready(); await flush();
+      assert.ok(find(card.shadowRoot, 'h2', 'Detailed totals'));
+      assert.doesNotMatch(body(card), /Average per elapsed week|14\.00 km/);
+      assert.deepEqual(all(card.shadowRoot).filter(el => el.className === 'metric')
+        .map(el => [el.textContent, find(el, 'strong').textContent]), [
+        ['Total distance', '10.00 km'], ['Activities', '2'], ['Running days', '1'],
+        ['Distance per activity', '5.00 km'], ['Longest activity', '6.00 km'], ['Recorded duration', '30:00'],
+      ]);
+      assert.ok(find(card.shadowRoot, 'p', '1 of 2 activities have a duration.'));
+    });
+  }
+});
+
 test('mounted cumulative card uses exact query options and renders chronological accessible values', async () => {
   const connection = new Socket(), m = meta(), r = runner(1);
   const bucket = (start, distance_um, cumulative_um, label, cumulative_label) => ({ start, end: start, distance_um, cumulative_um, label, cumulative_label });
