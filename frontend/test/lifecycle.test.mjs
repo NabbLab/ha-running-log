@@ -157,6 +157,39 @@ test('the shipped activity form checks native validity, restores focus, and neve
   card.disconnectedCallback(); await flush();
 });
 
+test('strategy editor keeps the Home input through HA config echoes and preserves runner/options', () => {
+  const strategy = customElements.get('ll-strategy-dashboard-running-log');
+  const editor = strategy.getConfigElement();
+  const original = { type: 'custom:running-log', runner_id: id(1), extra: 'keep' };
+  const events = [];
+  editor.setConfig(original);
+  editor.addEventListener('config-changed', event => {
+    events.push(event.detail.config);
+    editor.setConfig({ ...event.detail.config });
+  });
+  const input = type => all(editor.shadowRoot).find(node => node.localName === 'input' && node.type === type);
+  assert.equal(input('checkbox').checked, false);
+  assert.equal(input('text'), undefined);
+  input('checkbox').checked = true;
+  input('checkbox').onchange();
+  const field = input('text');
+  assert.equal(field.attributes['aria-invalid'], 'true');
+  field.focus();
+  field.value = '//example.test/path'; field.oninput();
+  assert.equal(field.attributes['aria-invalid'], 'true');
+  assert.equal(input('text'), field);
+  field.value = '/family-console/home'; field.oninput();
+  assert.equal(field.attributes['aria-invalid'], 'false');
+  assert.equal(input('text'), field);
+  assert.equal(editor.shadowRoot.activeElement, field);
+  assert.deepEqual(events.at(-1), { ...original, kiosk: true, console_home: '/family-console/home' });
+  input('checkbox').checked = false;
+  input('checkbox').onchange();
+  assert.equal(input('text'), undefined);
+  assert.deepEqual(events.at(-1), { ...original, console_home: '/family-console/home' });
+  assert.deepEqual(original, { type: 'custom:running-log', runner_id: id(1), extra: 'keep' });
+});
+
 test('real graphical editor dispatches an independent card config and clears auth state', async () => {
   const connection = new Socket(), m = meta(), r = runner(1);
   const editor = mount('running-log-card-editor', { user: { id: 'synthetic-editor' }, connection, callWS: async () => boot(m, [r]) });

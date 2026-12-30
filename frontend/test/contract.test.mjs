@@ -63,6 +63,48 @@ test('each generated Sections view has one native Home shortcut to the HA root',
   }
 });
 
+test('opt-in keeps the same generated cards and links every kiosk view at the current dashboard URL', async () => {
+  const strategy = customElements.get('ll-strategy-dashboard-running-log');
+  const runner_id = '00000000-0000-4000-8000-000000000001';
+  const { views: normal } = await strategy.generate({ runner_id });
+  for (const pathname of ['/wall-runs', '/my-journal/reports']) {
+    globalThis.location = { pathname };
+    const panel = pathname.split('/')[1];
+    const config = await strategy.generate({ runner_id, kiosk: true, console_home: '/family-console/main_floor' });
+    assert.deepEqual(config.kiosk_mode, { hide_header: true, hide_sidebar: true });
+    assert.deepEqual(config.views.map(({ badges, ...view }) => view), normal.slice(0, 4).map(({ badges, ...view }) => view));
+    for (const view of config.views) {
+      assert.deepEqual(view.badges.map(badge => [badge.text, badge.tap_action]), [
+        ['Home', { action: 'navigate', navigation_path: '/family-console/main_floor' }],
+        ...config.views.map(target => [target === view ? `Current: ${target.title}` : target.title,
+          { action: 'navigate', navigation_path: `/${panel}/${target.path}` }]),
+      ]);
+      assert.ok(view.badges.every(badge => badge.type === 'shortcut' && badge.icon.startsWith('mdi:')));
+    }
+  }
+});
+
+test('disabled kiosk, missing/unsafe Home, and unresolved or self routes leave the ordinary dashboard intact', async () => {
+  const strategy = customElements.get('ll-strategy-dashboard-running-log');
+  const normal = await strategy.generate({});
+  assert.equal(Object.hasOwn(normal, 'kiosk_mode'), false);
+  globalThis.location = { pathname: '/wall-runs/history' };
+  for (const console_home of [undefined, null, 1, {}, '', '/', '//host/home', 'https://host/home',
+    'javascript:alert(1)', '/\\host/home', '/ok\\child', '/%5chost', '/%2f%2fhost', '/%252fhost',
+    '/safe/%2E%2E/home', '/safe/../home', '/./home', '/safe//home', '/safe?next=//host', '/safe#hash',
+    '/safe\n', '/sa\tfe', ' /safe', '/safe ', '/wall-runs', '/wall-runs/overview']) {
+    assert.deepEqual(await strategy.generate({ kiosk: true, console_home }), normal, String(console_home));
+  }
+  for (const kiosk of [undefined, false, 'true', 1]) {
+    assert.deepEqual(await strategy.generate({ kiosk, console_home: '/good-console' }), normal);
+  }
+  for (const pathname of ['/', '//unexpected/path', '/%2Fhost/history']) {
+    globalThis.location = { pathname };
+    assert.deepEqual(await strategy.generate({ kiosk: true, console_home: '/good-console' }), normal);
+  }
+  delete globalThis.location;
+});
+
 test('fixed, remembered, single-active and archived runner selection', () => {
   const active = { id: 'active', archived: false }, archived = { id: 'archived', archived: true }, second = { id: 'second', archived: false };
   assert.equal(chooseRunner({ runner_id: 'archived' }, [active, archived], 'active', false), archived);
