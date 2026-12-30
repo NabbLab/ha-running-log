@@ -625,7 +625,10 @@ class RunningStrategy extends HTMLElement {
       { title: 'History', path: 'history', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-history')] }] },
       { title: 'Reports', path: 'reports', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-details'), card('running-log-trends'), card('running-log-cumulative'), card('running-log-comparison'), { type: 'custom:running-log-settings' }] }] },
       { title: 'Races', path: 'races', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-races'), card('running-log-records')] }] },
-    ] };
+    ].map(view => ({ ...view, badges: [{
+      type: 'shortcut', text: 'Home', icon: 'mdi:home',
+      tap_action: { action: 'navigate', navigation_path: '/' },
+    }] })) };
   }
 }
 const host = globalThis as typeof globalThis & { customCards?: Model[]; customStrategies?: Model[] };

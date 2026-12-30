@@ -35,6 +35,24 @@ test('published Community dashboard hooks and editable normal cards', async () =
   assert.ok(globalThis.customCards.some(c => c.type === 'running-log-settings'));
 });
 
+test('each generated Sections view has one native Home shortcut to the HA root', async () => {
+  const strategy = customElements.get('ll-strategy-dashboard-running-log');
+  for (const config of [{}, { runner_id: '00000000-0000-4000-8000-000000000001' }]) {
+    const { views } = await strategy.generate(config);
+    assert.deepEqual(views.map(view => [view.path, view.type]), [
+      ['overview', 'sections'], ['history', 'sections'], ['reports', 'sections'], ['races', 'sections'],
+    ]);
+    for (const view of views) {
+      assert.deepEqual(view.badges, [{
+        type: 'shortcut', text: 'Home', icon: 'mdi:home',
+        tap_action: { action: 'navigate', navigation_path: '/' },
+      }], view.path);
+    }
+    assert.equal(new Set(views.map(view => view.badges[0])).size, views.length);
+    assert.equal(new Set(views.map(view => view.badges[0].tap_action)).size, views.length);
+  }
+});
+
 test('fixed, remembered, single-active and archived runner selection', () => {
   const active = { id: 'active', archived: false }, archived = { id: 'archived', archived: true }, second = { id: 'second', archived: false };
   assert.equal(chooseRunner({ runner_id: 'archived' }, [active, archived], 'active', false), archived);
