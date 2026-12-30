@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.2.2 — release candidate
+## 0.2.3
+
+- Adds a Home shortcut to all four generated dashboard views. Home Assistant opens the current user’s default dashboard. Manually customized dashboards are unchanged.
+
+## 0.2.2
 
 - Prepares the integration for distribution by custom repository link in Home Assistant Marketplace using the tagged source tree and a minimum Home Assistant version of 2026.12.4.
 - Includes prebuilt dashboard modules and light, dark and high-density brand assets in the integration directory.

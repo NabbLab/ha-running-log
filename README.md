@@ -6,7 +6,7 @@ Running Log is a local-first, manual journal for running and races. Log or corre
 
 ## Installation status
 
-0.2.2 is a release candidate targeting Home Assistant **2026.12.4 or newer**. This is the intended minimum, not a compatibility claim for all later versions. The proposed source is `NabbLab/ha-running-log`; these instructions assume it has been published. Running Log is not listed in the Marketplace catalog, and end-to-end Marketplace installation and update have not yet been verified.
+Running Log targets Home Assistant **2026.12.4 or newer**. This is the intended minimum, not a compatibility claim for all later versions. The source is `NabbLab/ha-running-log`. Running Log is not listed in the Marketplace catalog, and end-to-end Marketplace installation and update have not yet been verified.
 
 After a public full GitHub release exists, a Home Assistant administrator can connect GitHub in **Settings → Marketplace**, choose **Add from link**, enter the public repository URL, and select **Integration** if prompted. Install Running Log, then restart Home Assistant if prompted. The Marketplace installs the tagged source tree, not a separate ZIP asset. Keep GitHub connected for custom repository update checks.
 
