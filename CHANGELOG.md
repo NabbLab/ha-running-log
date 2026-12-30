@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removes the extrapolated “Average per elapsed week” tile from Detailed totals on generated dashboards and standalone cards. Distance per activity, actual weekly mileage, and period comparisons are unchanged.
+
 ## 0.2.3
 
 - Adds a Home shortcut to all four generated dashboard views. Home Assistant opens the current user’s default dashboard. Manually customized dashboards are unchanged.
