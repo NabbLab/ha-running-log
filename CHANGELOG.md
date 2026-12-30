@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Removes the extrapolated “Average per elapsed week” tile from Detailed totals on generated dashboards and standalone cards. Distance per activity, actual weekly mileage, and period comparisons are unchanged.
+- Moves the Running Log Settings card from Reports to a dedicated Settings tab after Races on generated dashboards. Reporting cards and filters, standalone card support, and administrator permissions are unchanged.
 
 ## 0.2.3
 
