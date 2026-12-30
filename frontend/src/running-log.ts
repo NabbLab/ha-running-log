@@ -15,6 +15,7 @@ type History = Meta & { unit: string; rows: Row[]; day_totals: Record<string, st
 type Analytics = Meta & { unit: string; start: string | null; end: string | null; elapsed_days: number; distance: Distance; count: number; running_days: number; average_label: string | null; longest: Distance | null; duration_cs: number | null; timed_count: number; weekly_label: string | null; buckets?: (Distance & {start: string; end: string; cumulative_label: string; cumulative_um: string})[] };
 type Comparison = Meta & { unit: string; periods: Record<string, { current: Distance & {start: string; end: string}; previous: Distance & {start: string; end: string}; difference: Distance; equal_coverage: boolean; percent: string | null }> };
 type Config = { type: string; runner_id?: string; period?: string; quick_distances?: boolean; start?: string; end?: string; range_id?: string; filters?: Record<string, string[]>; granularity?: string; sort?: string; distance_um?: string };
+type StrategyConfig = Pick<Config, 'type' | 'runner_id'> & { kiosk?: boolean; console_home?: string };
 const CURRENT = { today: 'Today', this_week: 'This week', this_month: 'This month', this_year: 'This year', all_time: 'All time' };
 const PERIODS = { today: 'Today', this_week: 'This week', last_week: 'Last week', this_month: 'This month', last_month: 'Last month', this_year: 'This year', last_year: 'Last year', all_time: 'All time', custom: 'Custom dates', saved: 'Saved period' };
 const SPORTS = { track: 'Track', cross_country: 'Cross-country', recreational: 'Recreational' };
@@ -560,15 +561,37 @@ class RunningCard extends HTMLElement {
   }
 }
 
+// Only plain, absolute HA routes, not URLs, encoded segments or the default-dashboard redirect.
+function localDashboardPath(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() === value && /^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/?$/.test(value);
+}
+
+function dashboardRoot() {
+  // HA resolves the panel before generating its views; use that URL, not the title or a fixed slug.
+  const panel = globalThis.location?.pathname.split('/')[1];
+  return panel && localDashboardPath(`/${panel}`) ? `/${panel}` : undefined;
+}
+
+function shortcut(text: string, icon: string, path: string) {
+  return { type: 'shortcut', text, icon, tap_action: { action: 'navigate', navigation_path: path } };
+}
+
 class ConfigEditor extends HTMLElement {
   private root = this.attachShadow({ mode: 'open' });
-  private cfg: Config = { type: '' };
+  private cfg: Config & StrategyConfig = { type: '' };
   private api?: Client;
   private data?: Bootstrap;
   private disconnect?: () => void;
   private error = '';
   private load = 0;
-  setConfig(cfg: Config) { this.cfg = { ...cfg }; this.render(); }
+  setConfig(cfg: Config & StrategyConfig) {
+    const previous = this.cfg;
+    this.cfg = { ...cfg };
+    // HA echoes each config-changed event back through setConfig; keep the text field focused.
+    if (cfg.type === 'custom:running-log' && previous.type === cfg.type && previous.kiosk === cfg.kiosk &&
+        previous.console_home === cfg.console_home && previous.runner_id === cfg.runner_id) return;
+    this.render();
+  }
   set hass(hass: Hass | undefined) {
     const next = hass?.user && hass.connection ? client(hass) : undefined;
     if (this.api === next) return;
@@ -590,12 +613,12 @@ class ConfigEditor extends HTMLElement {
       if (id === this.load && next.accepts(checkedMeta(data))) { this.data = data; this.error = ''; this.render(); }
     }).catch((error) => { if (id === this.load) { this.data = undefined; this.error = msg(error); this.render(); } });
   }
-  private change(update: Partial<Config>) {
+  private change(update: Partial<Config & StrategyConfig>, render = true) {
     const config = { ...this.cfg, ...update };
-    for (const key of Object.keys(config) as (keyof Config)[]) if (config[key] === undefined) delete config[key];
+    for (const key of Object.keys(config) as (keyof typeof config)[]) if (config[key] === undefined) delete config[key];
     this.cfg = config;
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config }, bubbles: true, composed: true }));
-    this.render();
+    if (render) this.render();
   }
   private render() {
     const cfg = this.cfg;
@@ -607,7 +630,27 @@ class ConfigEditor extends HTMLElement {
     if (cfg.runner_id && !options[cfg.runner_id]) options[cfg.runner_id] = 'Current runner (unavailable)';
     const picker = select({ '': 'Choose per user', ...options }, cfg.runner_id ?? '');
     picker.onchange = () => this.change({ runner_id: picker.value || undefined }); box.append(field('Runner', picker));
-    if (cfg.type === 'custom:running-log-quick-entry') {
+    if (cfg.type === 'custom:running-log') {
+      const kiosk = input('', 'checkbox'); kiosk.checked = cfg.kiosk === true;
+      kiosk.onchange = () => this.change({ kiosk: kiosk.checked || undefined });
+      const label = field('Kiosk mode', kiosk); label.className = 'inline'; box.append(label);
+      if (!kiosk.checked) return;
+      const home = input(typeof cfg.console_home === 'string' ? cfg.console_home : '');
+      home.placeholder = '/family-console/home';
+      home.setAttribute('aria-describedby', 'running-log-console-help');
+      const hint = element('p', undefined, 'muted');
+      hint.id = 'running-log-console-help'; hint.setAttribute('aria-live', 'polite');
+      const updateHint = () => {
+        const valid = localDashboardPath(home.value);
+        hint.textContent = valid
+          ? 'Use a different Home Assistant dashboard. The optional Kiosk Mode plugin hides the header and sidebar.'
+          : 'Enter a local path, such as /family-console/home. Until then, the standard dashboard stays active.';
+        home.setAttribute('aria-invalid', String(!valid));
+      };
+      home.oninput = () => { updateHint(); this.change({ console_home: home.value || undefined }, false); };
+      updateHint();
+      box.append(field('Console Home path', home), hint);
+    } else if (cfg.type === 'custom:running-log-quick-entry') {
       const quick = input('', 'checkbox'); quick.checked = cfg.quick_distances ?? false;
       quick.onchange = () => this.change({ quick_distances: quick.checked });
       const label = field('Show quick distance buttons', quick); label.className = 'inline'; box.append(label);
@@ -619,18 +662,32 @@ class RunningStrategy extends HTMLElement {
   static configRequired = true;
   static getConfigElement() { return document.createElement('running-log-card-editor'); }
   static getCreateSuggestions() { return { title: 'Running Log', icon: 'mdi:run' }; }
-  static async generate(config: Config) {
+  static async generate(config: StrategyConfig) {
     const card = (type: keyof typeof TYPES) => ({ type: `custom:${type}`, ...(config.runner_id ? { runner_id: config.runner_id } : {}) });
-    return { views: [
+    const views = [
       { title: 'Overview', path: 'overview', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-quick-entry'), card('running-log-summary')] }] },
       { title: 'History', path: 'history', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-history')] }] },
       { title: 'Reports', path: 'reports', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-details'), card('running-log-trends'), card('running-log-cumulative'), card('running-log-comparison')] }] },
       { title: 'Races', path: 'races', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-races'), card('running-log-records')] }] },
       { title: 'Settings', path: 'settings', type: 'sections', sections: [{ type: 'grid', cards: [{ type: 'custom:running-log-settings' }] }] },
-    ].map(view => ({ ...view, badges: [{
-      type: 'shortcut', text: 'Home', icon: 'mdi:home',
-      tap_action: { action: 'navigate', navigation_path: '/' },
-    }] })) };
+    ];
+    const home = config.console_home;
+    const root = config.kiosk === true ? dashboardRoot() : undefined;
+    if (!root || !localDashboardPath(home) || `/${home.split('/')[1]}` === root) {
+      return { views: views.map(view => ({ ...view, badges: [shortcut('Home', 'mdi:home', '/')] })) };
+    }
+    const kioskViews = views.filter(view => view.path !== 'settings');
+    const icons: Record<string, string> = { overview: 'mdi:view-dashboard', history: 'mdi:history', reports: 'mdi:chart-bar', races: 'mdi:flag-checkered' };
+    return {
+      kiosk_mode: { hide_header: true, hide_sidebar: true },
+      views: kioskViews.map(view => ({ ...view, badges: [
+        shortcut('Home', 'mdi:home', home),
+        ...kioskViews.map(target => shortcut(
+          target === view ? `Current: ${target.title}` : target.title,
+          icons[target.path], `${root}/${target.path}`,
+        )),
+      ] })),
+    };
   }
 }
 const host = globalThis as typeof globalThis & { customCards?: Model[]; customStrategies?: Model[] };

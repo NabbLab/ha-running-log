@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Adds an opt-in kiosk layout for new and existing generated dashboards, with in-page navigation and an explicit Console Home path. The standard layout is unchanged. Hiding the Home Assistant header and sidebar requires the separately managed Kiosk Mode plugin.
+
 ## 0.2.4
 
 - Removes the extrapolated “Average per elapsed week” tile from Detailed totals on generated dashboards and standalone cards. Distance per activity, actual weekly mileage, and period comparisons are unchanged.
