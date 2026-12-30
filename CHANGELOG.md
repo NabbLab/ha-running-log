@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- Removes the extrapolated “Average per elapsed week” tile from Detailed totals on generated dashboards and standalone cards. Distance per activity, actual weekly mileage, and period comparisons are unchanged.
+- Moves the Running Log Settings card from Reports to a dedicated Settings tab after Races on generated dashboards. Reporting cards and filters, standalone card support, and administrator permissions are unchanged.
+
 ## 0.2.3
 
 - Adds a Home shortcut to all four generated dashboard views. Home Assistant opens the current user’s default dashboard. Manually customized dashboards are unchanged.
