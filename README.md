@@ -6,7 +6,7 @@ Running Log is a local-first, manual journal for running and races. Log or corre
 
 ## Installation status
 
-0.2.2 is a release candidate targeting Home Assistant **2026.12.4 or newer**. This is the intended minimum, not a compatibility claim for all later versions. The proposed source is `NabbLab/ha-running-log`; these instructions assume it has been published. Running Log is not listed in the Marketplace catalog, and end-to-end Marketplace installation and update have not yet been verified.
+Running Log targets Home Assistant **2026.12.4 or newer**. This is the intended minimum, not a compatibility claim for all later versions. The source is `NabbLab/ha-running-log`. Running Log is not listed in the Marketplace catalog, and end-to-end Marketplace installation and update have not yet been verified.
 
 After a public full GitHub release exists, a Home Assistant administrator can connect GitHub in **Settings → Marketplace**, choose **Add from link**, enter the public repository URL, and select **Integration** if prompted. Install Running Log, then restart Home Assistant if prompted. The Marketplace installs the tagged source tree, not a separate ZIP asset. Keep GitHub connected for custom repository update checks.
 
@@ -14,8 +14,21 @@ After a public full GitHub release exists, a Home Assistant administrator can co
 
 1. In **Settings → Devices & services → Add integration**, select **Running Log** and name a runner. Assigning the runner device to an Area is optional.
 2. Enable **Advanced Mode** in your profile if necessary. In **Settings → Dashboards → ⋮ → Resources**, add `/running_log/ui/running-log.js` as a **JavaScript Module**, then refresh the browser. If resource management is not available through your configured dashboard mode, don't change it as a workaround without reviewing the impact on your existing dashboards.
-3. Choose **Settings → Dashboards → Add dashboard → Community dashboards → Running Log**. Choose a runner in the strategy settings. The strategy adds Overview, History, Reports and Races. You can also use the individual cards. The integration does not edit your existing dashboards or resources.
+3. Choose **Settings → Dashboards → Add dashboard → Community dashboards → Running Log**. Choose a runner in the strategy settings. The strategy adds Overview, History, Reports and Races, with a **Home** shortcut above the cards on every view. Home opens the current user's default HA dashboard. You can also use the individual cards. The integration does not edit your existing dashboards or resources.
 4. In Quick entry, choose **Log a run**. Distance is the only required input for a standard training entry once a runner and date are selected. Use History to edit or delete entries. The Reports settings card lets administrators manage runners and journal defaults; integration configuration can associate a runner with an account without restricting access.
+
+**Add navigation to a dashboard you control:** In each desired Sections view, choose **Edit dashboard → Add badge → Shortcut**. Set the text to **Home**, the icon to `mdi:home`, and the tap action to **Navigate** with path `/`. Dashboards already converted with **Take control** are manual and won't gain the badge automatically. If the dashboard editor expects a concrete destination in its picker, use the badge's code editor and enter this native configuration:
+
+```yaml
+type: shortcut
+text: Home
+icon: mdi:home
+tap_action:
+  action: navigate
+  navigation_path: /
+```
+
+**Add the way back from your main dashboard:** Add another Shortcut badge (or a native Button card with **Navigate**) where that dashboard allows editing. Name it **Running Log**, use `mdi:run`, and select your Running Log dashboard/view or paste its actual local path from the browser address bar, including the leading `/`. Do not assume a fixed path: HA lets you pick the dashboard URL. If Running Log is itself your default, its generated Home shortcut opens Running Log's first available view rather than going to a different dashboard. To distinguish the two destinations, select a different default for that HA account or give a manually added shortcut a specific destination.
 
 Each runner has six native, read-only sensors. For native writes, use an active logged-in HA user context, fetch the current `stream_epoch` with `running_log.get_write_context`, and give each new write a fresh request UUID. An uncertain retry must reuse the same intent and context; check History rather than automatically retrying with a new UUID or epoch. Home Assistant can retain action arguments in events and traces.
 
