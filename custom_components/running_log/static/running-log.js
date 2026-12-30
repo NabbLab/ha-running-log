@@ -875,8 +875,9 @@ class RunningStrategy extends HTMLElement {
         return { views: [
                 { title: 'Overview', path: 'overview', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-quick-entry'), card('running-log-summary')] }] },
                 { title: 'History', path: 'history', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-history')] }] },
-                { title: 'Reports', path: 'reports', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-details'), card('running-log-trends'), card('running-log-cumulative'), card('running-log-comparison'), { type: 'custom:running-log-settings' }] }] },
+                { title: 'Reports', path: 'reports', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-details'), card('running-log-trends'), card('running-log-cumulative'), card('running-log-comparison')] }] },
                 { title: 'Races', path: 'races', type: 'sections', sections: [{ type: 'grid', cards: [card('running-log-races'), card('running-log-records')] }] },
+                { title: 'Settings', path: 'settings', type: 'sections', sections: [{ type: 'grid', cards: [{ type: 'custom:running-log-settings' }] }] },
             ].map(view => ({ ...view, badges: [{
                         type: 'shortcut', text: 'Home', icon: 'mdi:home',
                         tap_action: { action: 'navigate', navigation_path: '/' },
