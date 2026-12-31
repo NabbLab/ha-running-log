@@ -683,9 +683,9 @@ class RunningStrategy extends HTMLElement {
       views: kioskViews.map(view => ({ ...view, ...(view.path === 'reports' ? {
         // HA clamps the final section's span to the available columns.
         max_columns: 3,
-        sections: view.sections[0].cards.map(report => ({
-          type: 'grid', cards: [report], ...(report.type === 'custom:running-log-comparison' ? { column_span: 3 } : {}),
-        })),
+        sections: view.sections[0].cards.map(report => report.type === 'custom:running-log-comparison'
+          ? { type: 'grid', column_span: 3, cards: [{ ...report, grid_options: { columns: 'full' } }] }
+          : { type: 'grid', cards: [report] }),
       } : {}), badges: [
         { ...shortcut('Home', 'mdi:home', home), color: 'secondary-text' },
         ...kioskViews.map(target => ({

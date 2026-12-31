@@ -24,6 +24,7 @@ test('published Community dashboard hooks and editable normal cards', async () =
     assert.equal(Object.hasOwn(reports, 'max_columns'), false);
     assert.equal(reports.sections.length, 1);
     assert.equal(Object.hasOwn(reports.sections[0], 'column_span'), false);
+    assert(reports.sections[0].cards.every(card => !Object.hasOwn(card, 'grid_options')));
     assert.deepEqual(reports.sections[0].cards.map(card => card.type), [
       'custom:running-log-details', 'custom:running-log-trends',
       'custom:running-log-cumulative', 'custom:running-log-comparison',
@@ -83,7 +84,7 @@ test('opt-in keeps report card order, spans only the final comparison section, a
         ...standardView, max_columns: 3,
         sections: [
           ...standardView.sections[0].cards.slice(0, 3).map(card => ({ type: 'grid', cards: [card] })),
-          { type: 'grid', column_span: 3, cards: [{ type: 'custom:running-log-comparison', runner_id }] },
+          { type: 'grid', column_span: 3, cards: [{ type: 'custom:running-log-comparison', runner_id, grid_options: { columns: 'full' } }] },
         ],
       } : standardView);
       assert.deepEqual(kioskBadges.map(badge => [badge.text, badge.color, badge.tap_action]), [

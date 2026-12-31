@@ -30,7 +30,7 @@ The strategy generates standard native shortcut badges. The four internal destin
 
 Kiosk shortcuts use the native `color` field: the active view uses the primary icon color and the other view icons use the secondary text color. Shortcut labels, button roles, and actions stay the same. Frontend 20261125.7 does not expose a shortcut option for `aria-current` or a separate accessible name for a text badge. The normal HA tabs remain available when chrome is visible.
 
-Kiosk Reports puts each existing card in its own native grid section, keeping Detailed totals, Mileage trend, Cumulative mileage, and Period comparisons in reading order. `max_columns: 3` caps the layout; HA chooses one, two, or three columns based on available width. Only the final comparison section sets `column_span: 3`; Frontend 20261125.7 clamps it to the available columns. Dense placement is not enabled. The comparison card's existing responsive grid wraps by usable card width, without a kiosk-specific card option. The standard dashboard retains the original Reports section.
+Kiosk Reports puts each existing card in its own native grid section, keeping Detailed totals, Mileage trend, Cumulative mileage, and Period comparisons in reading order. `max_columns: 3` caps the layout; HA chooses one, two, or three columns based on available width. Only the final comparison section sets `column_span: 3`; Frontend 20261125.7 clamps it to the available columns. Only that generated kiosk card sets native `grid_options.columns: full`, so it fills the whole section. Its existing responsive grid wraps by usable card width. Dense placement is not enabled. The standard dashboard retains the original Reports section.
 
 ## Release structure
 
