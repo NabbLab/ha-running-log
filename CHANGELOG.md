@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.8
+
+- Period comparisons gets a full row at the bottom of kiosk Reports. Week, month, and year sit side by side when there is room and wrap on smaller screens. The standard dashboard and standalone cards are unchanged.
+
 ## 0.2.7
 
 - Opt-in kiosk Reports can use up to three columns on wide screens. Cards keep their order and still stack on phones. The standard dashboard and other views are unchanged.

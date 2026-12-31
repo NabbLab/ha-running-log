@@ -23,6 +23,7 @@ test('published Community dashboard hooks and editable normal cards', async () =
     const reports = views.find(view => view.path === 'reports');
     assert.equal(Object.hasOwn(reports, 'max_columns'), false);
     assert.equal(reports.sections.length, 1);
+    assert.equal(Object.hasOwn(reports.sections[0], 'column_span'), false);
     assert.deepEqual(reports.sections[0].cards.map(card => card.type), [
       'custom:running-log-details', 'custom:running-log-trends',
       'custom:running-log-cumulative', 'custom:running-log-comparison',
@@ -65,7 +66,7 @@ test('each generated Sections view has one native Home shortcut to the HA root',
   }
 });
 
-test('opt-in keeps the report card order, caps Reports at three columns and highlights only the current shortcut', async () => {
+test('opt-in keeps report card order, spans only the final comparison section, and highlights the current shortcut', async () => {
   const strategy = customElements.get('ll-strategy-dashboard-running-log');
   const runner_id = '00000000-0000-4000-8000-000000000001';
   const { views: normal } = await strategy.generate({ runner_id });
@@ -80,7 +81,10 @@ test('opt-in keeps the report card order, caps Reports at three columns and high
       const { badges: kioskBadges, ...kioskView } = view;
       assert.deepEqual(kioskView, view.path === 'reports' ? {
         ...standardView, max_columns: 3,
-        sections: standardView.sections[0].cards.map(card => ({ type: 'grid', cards: [card] })),
+        sections: [
+          ...standardView.sections[0].cards.slice(0, 3).map(card => ({ type: 'grid', cards: [card] })),
+          { type: 'grid', column_span: 3, cards: [{ type: 'custom:running-log-comparison', runner_id }] },
+        ],
       } : standardView);
       assert.deepEqual(kioskBadges.map(badge => [badge.text, badge.color, badge.tap_action]), [
         ['Home', 'secondary-text', { action: 'navigate', navigation_path: '/family-console/main_floor' }],

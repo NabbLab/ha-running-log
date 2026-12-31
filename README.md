@@ -42,7 +42,7 @@ Updating Running Log does not turn on kiosk mode or change your saved dashboards
 
 The kiosk layout provides **Home**, **Overview**, **History**, **Reports**, and **Races** shortcuts on every view and marks the current view. It does not include Settings. The [upstream Kiosk Mode plugin](https://github.com/NemesisRE/kiosk-mode) is optional and separately managed: only the plugin hides the Home Assistant header and sidebar. Running Log does not install or bundle it. Without it, the same four views and shortcuts work with normal Home Assistant chrome. Neither hiding chrome nor omitting Settings changes access permissions.
 
-Kiosk Reports uses up to three columns when there is room and stacks the cards in the same order on phones. The standard dashboard layout is unchanged.
+Kiosk Reports uses up to three columns for Detailed totals, Mileage trend, and Cumulative mileage, in that order. Period comparisons takes the full row below them; week, month, and year sit side by side when there is room and wrap on narrower screens. The standard dashboard layout is unchanged.
 
 **Recovery:** With the upstream plugin active, open a known kiosk view directly with `?disable_km` and reload, for example `/your-kiosk/reports?disable_km`. This restores the Home Assistant controls on that load. To keep the standard layout, use **Edit dashboard**, turn off **Kiosk mode**, save, and reload the URL without `?disable_km`. You can also go directly to your regular dashboard or console URL. Avoid relying on cached kiosk query settings.
 

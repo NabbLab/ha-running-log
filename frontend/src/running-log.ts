@@ -681,9 +681,11 @@ class RunningStrategy extends HTMLElement {
     return {
       kiosk_mode: { hide_header: true, hide_sidebar: true },
       views: kioskViews.map(view => ({ ...view, ...(view.path === 'reports' ? {
-        // One full-width card per section keeps the reading order as the grid wraps.
+        // HA clamps the final section's span to the available columns.
         max_columns: 3,
-        sections: view.sections[0].cards.map(report => ({ type: 'grid', cards: [report] })),
+        sections: view.sections[0].cards.map(report => ({
+          type: 'grid', cards: [report], ...(report.type === 'custom:running-log-comparison' ? { column_span: 3 } : {}),
+        })),
       } : {}), badges: [
         { ...shortcut('Home', 'mdi:home', home), color: 'secondary-text' },
         ...kioskViews.map(target => ({
