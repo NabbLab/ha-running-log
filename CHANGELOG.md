@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.6
 
 - Kiosk navigation highlights the active view without changing shortcut labels or widths. Kiosk Reports uses two columns where space allows and stacks in the same order on phones. The standard dashboard is unchanged.
 
