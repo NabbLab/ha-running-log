@@ -19,7 +19,7 @@ async def main(config):
     assert set(discovered) == {"running_log"}
     integration = await loader.async_get_integration(hass, "running_log")
     assert integration.manifest["config_flow"]
-    assert integration.manifest["version"] == "0.2.7"
+    assert integration.manifest["version"] == "0.2.8"
     component = await integration.async_get_component()
     assert Path(component.__file__).resolve().is_relative_to(Path(config)), component.__file__
     asset = Path(component.__file__).with_name("static") / "running-log.js"
