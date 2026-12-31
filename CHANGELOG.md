@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- Opt-in kiosk Reports can use up to three columns on wide screens. Cards keep their order and still stack on phones. The standard dashboard and other views are unchanged.
+
 ## 0.2.6
 
 - Kiosk navigation highlights the active view without changing shortcut labels or widths. Kiosk Reports uses two columns where space allows and stacks in the same order on phones. The standard dashboard is unchanged.

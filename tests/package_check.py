@@ -47,7 +47,7 @@ for name, dimensions in BRANDS.items():
     assert png.endswith(b"\0\0\0\0IEND\xaeB`\x82"), name
 assert (ROOT / "brand/icon.png").read_bytes() == Path("brand/icon.png").read_bytes()
 assert manifest["domain"] == ROOT.name and manifest["name"] == hacs["name"]
-assert manifest["version"] == "0.2.6"
+assert manifest["version"] == "0.2.7"
 assert manifest["config_flow"] and manifest["requirements"] == []
 assert set(manifest["dependencies"]) == {"http", "websocket_api"}
 assert "/running_log/ui/running-log.js" in (ROOT / "__init__.py").read_text()

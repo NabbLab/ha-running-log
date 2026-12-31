@@ -936,8 +936,8 @@ class RunningStrategy extends HTMLElement {
         return {
             kiosk_mode: { hide_header: true, hide_sidebar: true },
             views: kioskViews.map(view => ({ ...view, ...(view.path === 'reports' ? {
-                    // One full-width card per section keeps the reading order at either column count.
-                    max_columns: 2,
+                    // One full-width card per section keeps the reading order as the grid wraps.
+                    max_columns: 3,
                     sections: view.sections[0].cards.map(report => ({ type: 'grid', cards: [report] })),
                 } : {}), badges: [
                     { ...shortcut('Home', 'mdi:home', home), color: 'secondary-text' },
