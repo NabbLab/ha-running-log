@@ -28,6 +28,10 @@ The existing `custom:running-log` strategy accepts `kiosk: true` and `console_ho
 
 The strategy generates standard native shortcut badges. The four internal destinations are rooted at the current HA panel URL, which can differ from its title. A missing/invalid Home path, a self-target, or an unavailable panel URL keeps the standard generated views and does not emit chrome-hiding flags. Only a valid, explicit opt-in emits the optional plugin's `kiosk_mode` in the **effective** dashboard root, not in the stored wrapper. Running Log does not depend on the plugin or track browser kiosk state. Source tests exercise both branches and invalid path forms against the shipped module. For release qualification, exercise graphical create, existing in-place save, same-document navigation and recovery in a disposable HA browser with and without the optional plugin.
 
+Kiosk shortcuts use the native `color` field: the active view uses the primary icon color and the other view icons use the secondary text color. Shortcut labels, button roles, and actions stay the same. Frontend 20261125.7 does not expose a shortcut option for `aria-current` or a separate accessible name for a text badge. The normal HA tabs remain available when chrome is visible.
+
+Kiosk Reports puts each existing card in its own native grid section, keeping Detailed totals, Mileage trend, Cumulative mileage, and Period comparisons in reading order. `max_columns: 2` caps the layout; HA decides when there is room and stacks the sections otherwise. Dense placement is not enabled. The standard dashboard retains the original Reports section.
+
 ## Release structure
 
 The proposed GitHub repository is `NabbLab/ha-running-log`. When authorized, publish a full release whose tag equals the integration `manifest.json` version. Root `hacs.json` declares the minimum HA version for the release. Do not enable `zip_release` or attach the test fixture ZIP as a Marketplace asset. The Marketplace extracts the integration directory from the tagged source; local fixture archives under `.run/` are not release inputs.

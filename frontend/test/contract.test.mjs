@@ -63,7 +63,7 @@ test('each generated Sections view has one native Home shortcut to the HA root',
   }
 });
 
-test('opt-in keeps the same generated cards and links every kiosk view at the current dashboard URL', async () => {
+test('opt-in keeps the report card order, caps Reports at two columns and highlights only the current shortcut', async () => {
   const strategy = customElements.get('ll-strategy-dashboard-running-log');
   const runner_id = '00000000-0000-4000-8000-000000000001';
   const { views: normal } = await strategy.generate({ runner_id });
@@ -72,11 +72,17 @@ test('opt-in keeps the same generated cards and links every kiosk view at the cu
     const panel = pathname.split('/')[1];
     const config = await strategy.generate({ runner_id, kiosk: true, console_home: '/family-console/main_floor' });
     assert.deepEqual(config.kiosk_mode, { hide_header: true, hide_sidebar: true });
-    assert.deepEqual(config.views.map(({ badges, ...view }) => view), normal.slice(0, 4).map(({ badges, ...view }) => view));
+    assert.deepEqual(config.views.map(view => view.path), ['overview', 'history', 'reports', 'races']);
     for (const view of config.views) {
-      assert.deepEqual(view.badges.map(badge => [badge.text, badge.tap_action]), [
-        ['Home', { action: 'navigate', navigation_path: '/family-console/main_floor' }],
-        ...config.views.map(target => [target === view ? `Current: ${target.title}` : target.title,
+      const { badges: _standardBadges, ...standardView } = normal.find(candidate => candidate.path === view.path);
+      const { badges: kioskBadges, ...kioskView } = view;
+      assert.deepEqual(kioskView, view.path === 'reports' ? {
+        ...standardView, max_columns: 2,
+        sections: standardView.sections[0].cards.map(card => ({ type: 'grid', cards: [card] })),
+      } : standardView);
+      assert.deepEqual(kioskBadges.map(badge => [badge.text, badge.color, badge.tap_action]), [
+        ['Home', 'secondary-text', { action: 'navigate', navigation_path: '/family-console/main_floor' }],
+        ...config.views.map(target => [target.title, target === view ? 'primary' : 'secondary-text',
           { action: 'navigate', navigation_path: `/${panel}/${target.path}` }]),
       ]);
       assert.ok(view.badges.every(badge => badge.type === 'shortcut' && badge.icon.startsWith('mdi:')));
