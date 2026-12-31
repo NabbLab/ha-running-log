@@ -935,9 +935,16 @@ class RunningStrategy extends HTMLElement {
         const icons = { overview: 'mdi:view-dashboard', history: 'mdi:history', reports: 'mdi:chart-bar', races: 'mdi:flag-checkered' };
         return {
             kiosk_mode: { hide_header: true, hide_sidebar: true },
-            views: kioskViews.map(view => ({ ...view, badges: [
-                    shortcut('Home', 'mdi:home', home),
-                    ...kioskViews.map(target => shortcut(target === view ? `Current: ${target.title}` : target.title, icons[target.path], `${root}/${target.path}`)),
+            views: kioskViews.map(view => ({ ...view, ...(view.path === 'reports' ? {
+                    // One full-width card per section keeps the reading order at either column count.
+                    max_columns: 2,
+                    sections: view.sections[0].cards.map(report => ({ type: 'grid', cards: [report] })),
+                } : {}), badges: [
+                    { ...shortcut('Home', 'mdi:home', home), color: 'secondary-text' },
+                    ...kioskViews.map(target => ({
+                        ...shortcut(target.title, icons[target.path], `${root}/${target.path}`),
+                        color: target === view ? 'primary' : 'secondary-text',
+                    })),
                 ] })),
         };
     }
